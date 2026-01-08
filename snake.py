@@ -6,6 +6,7 @@ width, height = 20, 20
 FRAME_DELAY = 0.10  # seconds per tick
 
 
+# Pick a random food position not colliding with snake
 def _random_food(snake):
     food = (random.randint(0, height - 1), random.randint(0, width - 1))
     while food in snake:
@@ -13,6 +14,7 @@ def _random_food(snake):
     return food
 
 
+# Compute where to draw the board so it's centered
 def _origin(stdscr):
     term_h, term_w = stdscr.getmaxyx()
     board_h = height + 2
@@ -36,6 +38,7 @@ def _safe_addstr(stdscr, y, x, s):
         pass
 
 
+# Draw the border box using curses line characters
 def _draw_border(stdscr, origin_y, origin_x, board_h, board_w):
     _safe_addch(stdscr, origin_y, origin_x, curses.ACS_ULCORNER)
     _safe_addch(stdscr, origin_y, origin_x + board_w - 1, curses.ACS_URCORNER)
@@ -75,6 +78,7 @@ def game_loop(stdscr):
     stdscr.timeout(0)
 
     while True:
+        # Start centered, length 3, moving right
         cy = height // 2
         cx = width // 2
         snake = [(cy, cx), (cy, cx - 1), (cy, cx - 2)]
@@ -106,6 +110,7 @@ def game_loop(stdscr):
             head_y, head_x = snake[0]
             new_head = (head_y + dy, head_x + dx)
 
+            # Collisions: walls or self
             if new_head[0] < 0 or new_head[0] >= height or new_head[1] < 0 or new_head[1] >= width:
                 game_over = True
             elif new_head in snake[1:]:
@@ -115,6 +120,7 @@ def game_loop(stdscr):
 
             snake.insert(0, new_head)
 
+            # Eat food or move tail
             if new_head == food:
                 score += 1
                 food = _random_food(snake)
@@ -123,7 +129,7 @@ def game_loop(stdscr):
 
             _render(stdscr, snake, food, score)
 
-            # Enforce a constant tick rate so holding/spamming keys doesn't speed up the game.
+            # Fixed tick rate so key spam doesn't speed the game
             elapsed = time.monotonic() - tick_start
             remaining = FRAME_DELAY - elapsed
             if remaining > 0:
